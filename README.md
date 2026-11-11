@@ -1,4 +1,4 @@
-# Parker 🤖
+# Parker 
 
 Parker es un acompañante digital autónomo y empático, con forma de personaje
 robotico: no es una terminal de comandos ni un altavoz inteligente clásico.
@@ -232,32 +232,32 @@ python tests/test_voz_edge.py    # Edge/Piper: selección, respaldo y enfriamien
 
 Sistema funcional en desarrollo activo.
 
-- ✅ **Pantalla circular GC9A01 operativa** en la Orange Pi 5 Pro: muestra la cara
+- **Pantalla circular GC9A01 operativa** en la Orange Pi 5 Pro: muestra la cara
   de Parker a ~16 fps reales por SPI. La causa de la pantalla "en blanco" era una
   **secuencia de init incompleta** (faltaban las tablas de gamma y la inversión
   `0x21`); el detalle y el diagnóstico están en
   [docs/placa.md](docs/placa.md) §7 y §9.
-- ✅ Diálogo completo por voz (STT → cerebro → TTS) validado en la placa.
-- ✅ **v6.10.2**: las frases automáticas salen de una semilla concreta (ficha,
+-  Diálogo completo por voz (STT → cerebro → TTS) validado en la placa.
+- **v6.10.2**: las frases automáticas salen de una semilla concreta (ficha,
   hora, propuesta o último mensaje), sin manías contadas como creencias ni
   ecos de transcripciones malas; no repiten la misma frase dos veces seguidas.
   La última frase espontánea se guarda en la ficha y, si preguntas por ella
   («¿qué has dicho?»), Parker contesta sin LLM con la frase y el motivo real,
   también después de un reinicio. Detalle:
   [docs/plan_mejoras.md](docs/plan_mejoras.md).
-- ✅ **v6.10.0**: voz `es-ES-XimenaNeural` de Edge TTS con Piper de respaldo
+- **v6.10.0**: voz `es-ES-XimenaNeural` de Edge TTS con Piper de respaldo
   automático; si Microsoft falla o no hay red, Parker sigue hablando. Detalle:
   [docs/plan_mejoras.md](docs/plan_mejoras.md) y [docs/lora_voz.md](docs/lora_voz.md).
-- ✅ **v6.8.1**: el micro USB aparece ~29 s después de encender la placa y
+- **v6.8.1**: el micro USB aparece ~29 s después de encender la placa y
   PortAudio no lo veía; Parker se quedaba sordo con el códec interno. Ahora
   espera y refresca la lista al arrancar, y un chime avisa de que ya escucha.
   Detalle: [docs/placa.md](docs/placa.md) (tabla de lecciones, 30/10).
-- ✅ **v6.8.0**: la cara con vida propia — un director de gestos en reposo (cinco
+- **v6.8.0**: la cara con vida propia — un director de gestos en reposo (cinco
   gestos nuevos y tres familias que cambian con el silencio) y charla por su
   cuenta a los 15 min. Detalle: [docs/arquitectura.md](docs/arquitectura.md) §5.
-- ✅ **v6.7.0**: cerebro por voz («ponte en local», «vuelve a la nube», «ponte
+- **v6.7.0**: cerebro por voz («ponte en local», «vuelve a la nube», «ponte
   en automático», «¿qué cerebro usas?») con avisos hablados si falla internet.
-- ✅ **v6.4.0**: agenda, día (dormir/parte/apagado), apuntes, tiempo, música por
+- **v6.4.0**: agenda, día (dormir/parte/apagado), apuntes, tiempo, música por
   API, vigilante del micrófono y bandit de iniciativa. Guía: [docs/dia.md](docs/dia.md).
 - Pendiente: cierre limpio con ESC en el montaje final y la segunda memoria de
   conocimientos (diseño medido en [docs/plan_mejoras.md](docs/plan_mejoras.md)).
