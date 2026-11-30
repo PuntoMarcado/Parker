@@ -172,8 +172,9 @@ recomienda (§11 del documento de evolución):
    iniciativa contestada y de queja. Sin esto no se mide la evolución.
 2. **Fase 1 — reflejos (Sistema 1)**: saludos/despedidas modulados por ánimo
    en `respuesta_directa()`. Baja la espera media y suma a lo medido en §2.
-3. **Fase 3 — bandit de iniciativa**: sustituir el `random.choice` de
-   `instruccion_proactiva()`, con brazo «no molestar» y Thompson sampling.
+3. **Fase 3 — bandit de iniciativa**: ✅ hecho en la v6.4.0 — sustituye el
+   `random.choice` por Thompson sampling con brazo «callar» (no molestar).
+   Lección y límites en [evolucion.md](evolucion.md) §6 y §13.4.
 4. **Fase 2 — hormonas**: dopamina/cortisol/oxitocina modulando cara, voz y
    umbral (solo salidas existentes; una o dos palabras en el prompt).
 5. **Fase 4 — genoma lento**: migrar `nivel_carino`/`nivel_humor` a estado
@@ -182,7 +183,9 @@ recomienda (§11 del documento de evolución):
 6. **Fase 5 — hitos y traumas** en ChromaDB.
 
 Todas las fases se pueden escribir y testear offline antes de la placa; lo
-que **solo** la placa decide está en este documento.
+que **solo** la placa decide está en este documento. La auditoría del
+20/11/2026 (qué está hecho, qué cuesta en la placa y qué se descartó) está en
+[evolucion.md](evolucion.md) §13-§15.
 
 ---
 

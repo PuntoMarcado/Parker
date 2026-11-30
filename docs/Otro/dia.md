@@ -122,57 +122,13 @@ más de `apuntes.dias_conservar` (60) se olvidan.
 * Si no hay internet lo dice claro («No he podido mirar el tiempo: ahora mismo
   no tengo internet») en vez de inventárselo.
 
-## 5. Música por orden de voz
+## 5. Música: retirada (30/11/2026)
 
-| Le dices | Qué hace |
-|---|---|
-| «Parker, pon música» | Pone el primer puesto de la lista de éxitos |
-| «Parker, pon algo de Queen» | Busca y pone el primer resultado |
-| «Parker, pon la canción Bohemian Rhapsody» | Busca por título |
-| «Parker, sube/baja la música» | Volumen de la música (independiente del de la voz) |
-| «Parker, sube/baja el volumen» (con música sonando) | Es la **música**: es lo que se está oyendo |
-| «Parker, sube/baja el volumen de tu voz» | El de la voz, como siempre |
-| «Parker, para la música» | Corta y vacía lo que quedara en cola |
-| «Parker, ¿qué está sonando?» | «Suena X, de Y» |
-
-* El servicio es **Deezer** (API pública, sin clave): devuelve un **adelanto de
-  30 s**. Es lo que se puede poner hoy sin cuenta ni OAuth desde la placa; para
-  canciones enteras haría falta Spotify/Apple (cuenta de pago) o YouTube.
-* El adelanto se descarga y se **decodifica en memoria con `ffmpeg`** (mono
-  22 kHz) y se suena por bloques de 0,25 s: se puede parar a media canción y el
-  volumen se aplica al vuelo. No se escribe nada en la tarjeta.
-* Encadena hasta `musica.temas_seguidos` (3) resultados de la misma búsqueda,
-  para que no se corte a los 30 s.
-* **Mientras suena, Parker te sigue oyendo** (v6.5.0). El problema era de
-  física: el micrófono oye el altavoz, así que cualquier subida de nivel podía
-  ser el estribillo o el dueño hablando. La solución se mide sola: **bajar la
-  música un momento («duck», al 15 %) y mirar**. Lo que venía del altavoz baja
-  con ella; una persona, no. Así que:
-  * Algo sobresale del nivel de la canción → Parker baja la música y comprueba.
-  * Si el nivel cae con la música → era la canción: la música vuelve y **no se
-    abre ningún turno** (en el log: `[Música] Devuelvo la música…`).
-  * Si el nivel sigue alto → eres tú: abre turno con un pre-roll de 1,1 s (tu
-    frase empezó mientras sonaba la canción) y te atiende con la música baja.
-  * El disparo no basta con superar el nivel medio de la canción: tiene que
-    superar también su **máximo de los últimos segundos**, porque una canción no
-    se supera a sí misma (su pasaje fuerte es su propio máximo) y una voz sí.
-  * Medido en la placa el 27/10 con «Bohemian Rhapsody» (volumen 0,7): la
-    canción provoca **2 comprobaciones en 24 s** (antes, 6), todas resueltas
-    como «era la canción» y **0 turnos abiertos**.
-  * Los umbrales: `musica.duck_factor` (cuánto baja), `musica.factor_disparo`
-    (cuánto tiene que sobresalir) y `escucha.pre_roll_musica_seg`. Si la música
-    se bajara sola en los pasajes fuertes, subir `factor_disparo`; si no te oye
-    por encima, bajarlo.
-* Que la canción sola no te robe el turno está probado con el micrófono real:
-  `tools/probar_musica_escucha.py` (en la placa, con Parker parado) mide cuánto
-  se oye la canción, cuánto baja con el «duck» y cuántas veces se equivoca.
-* Si suena una alarma de la agenda, la música se corta para que se oiga la
-  campana.
-
-> **El fallo que arregló esto (27/10):** un turno nacido de la propia canción se
-> ignoraba sin hablar y **sin soltar el turno** (`ocupado`): Parker dejaba de
-> escuchar en cuanto empezaba la música, y seguía sordo después. Ahora el turno
-> se suelta siempre, pase lo que pase, y la música vuelve a su volumen.
+El módulo de música, su hilo de reproducción, la búsqueda en Deezer, el
+«duck» para oírte por encima, sus pruebas y su herramienta se eliminaron.
+Las órdenes de música se contestan ahora sin LLM («Ya no pongo música: esa
+función se retiró.») para que el modelo no prometa poner una canción. El
+resto del día, la escucha y las órdenes siguen igual.
 
 ## 6. Si el proveedor retira el modelo (Groq y sus cambios)
 
@@ -265,14 +221,11 @@ no se dice nunca tal cual.
 
 ```bash
 # En el PC (rápido, sin hardware):
-QT_QPA_PLATFORM=offscreen python tests/test_dia.py     # rutinas, apuntes, tiempo, música
-QT_QPA_PLATFORM=offscreen python tests/test_musica.py  # búsqueda, decodificación y volumen
+QT_QPA_PLATFORM=offscreen python tests/test_dia.py     # rutinas, apuntes, tiempo y preguntas
 QT_QPA_PLATFORM=offscreen python tests/test_bandit.py  # lo que aprende
 
-# En la placa (red real: tiempo, Deezer y ffmpeg de verdad):
+# En la placa (red real: tiempo de Open-Meteo):
 ~/env/bin/python3 ~/parker/tools/probar_dia.py                  # módulos, con red
-~/env/bin/python3 ~/parker/tools/probar_dia.py --sonar          # y suena (Parker parado,
-                                                               # así el micro está libre)
 ~/env/bin/python3 ~/parker/tools/probar_dia.py --apagar-seco    # método real de apagado
 ~/env/bin/python3 ~/parker/tools/probar_dia.py --apagado        # + comprueba el permiso
 
@@ -280,10 +233,6 @@ QT_QPA_PLATFORM=offscreen python tests/test_bandit.py  # lo que aprende
 # su micrófono lo oye, como si lo dijeras tú):
 ~/env/bin/python3 ~/parker/tools/probar_dia.py --decir "Parker, ¿qué tiempo hace hoy?"
 tail -n 40 ~/parker.log
-
-# Escucha por encima de la música (con Parker PARADO, para tener el micro libre):
-~/env/bin/python3 ~/parker/tools/probar_musica_escucha.py --seg 25
-~/env/bin/python3 ~/parker/tools/probar_musica_escucha.py --seg 40 --hablar 10
 ```
 
 Medido en la placa el 26/10/2026 con estas pruebas:
@@ -291,7 +240,6 @@ Medido en la placa el 26/10/2026 con estas pruebas:
 | Qué | Resultado |
 |---|---|
 | Tiempo real (Open-Meteo) | «En Barcelona, ahora hay quince grados y está casi despejado» |
-| Música (Deezer + ffmpeg) | *Bohemian Rhapsody*, 30,0 s decodificados a 22 kHz y **10,6× el fondo** medido con el micro durante la reproducción |
 | Apuntes por voz | «apunta un litro de agua a las 2 de la tarde» → contador de agua, sin crear alarma |
 | Fecha por voz | «¿qué día es mañana?» → «Mañana será martes, 27 de octubre de 2026» |
 | Apagado | `pkcheck` autorizado y `Parker._apagar()` completo en modo seco (despedida y animación incluidas) |
@@ -306,5 +254,4 @@ transcripciones reales observadas.
 
 `tools/probar_dia.py` encadena los módulos reales (sin voz ni micrófono) y deja
 el resultado en el log: es la forma de comprobar en la placa que el tiempo
-llega, que Deezer responde, que `ffmpeg` decodifica y que el apagado está
-autorizado.
+llega y que el apagado está autorizado.

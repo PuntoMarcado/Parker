@@ -62,7 +62,6 @@ equilibrio entre "cara siempre viva" y "respuesta inmediata".
 | `modulos/rutinas.py` | El día: dormir/despertar, silencio temporal, parte del día y apagado | `RutinasParker.procesar()`, `parte_del_dia()`, `debe_callarse()`, `toca_parte()` |
 | `modulos/apuntes.py` | Notas, listas y contadores sin hora («litros de agua») | `ApuntesParker.procesar()` |
 | `modulos/tiempo.py` | El tiempo (Open-Meteo, sin clave) y la ciudad variable | `TiempoParker.procesar()`, `cambiar_ciudad()`, `respuesta_clima()` |
-| `modulos/musica.py` | Música por API (Deezer): busca, descarga y decodifica; y distingue tu voz de la canción cuando suenan las dos | `MusicaParker.procesar(sonando=)`, `buscar()`, `preparar()`, `ganancia()`, `ganancia_objetivo()`, `duck`; `OyenteMusica.observar()` |
 | `modulos/cara_parker.py` | Cara + Alive Motion Engine + lip-sync + los 12 principios | `FaceController.set_expression()`, `iniciar_habla()`, `detener_habla()`, `guino()`, `bostezo()`, `doble_toma()`, `gesto()`, `set_silencio()`, `dormirse()`, `despedida()` |
 | `modulos/display_spidev.py` | Driver SPI/GPIO GC9A01 (solo Linux/SBC) | `GC9A01Display.attach_scene(scene)` |
 
@@ -89,7 +88,6 @@ En `parker.py` conviven tres funciones:
 | Escucha continua | `Parker.__init__` | VAD, grabación y transcripción; llamada bloqueante al pipeline |
 | Orador | `Parker.__init__` | Consume `self._cola_voz` y ejecuta Piper + `sd.play` |
 | Autonomía | `Parker.__init__` | Cada 30 s mira el reloj: parte del día a su hora, silencio temporal, caducidad de la iniciativa y (cada 300 s) conversación propia si sigue el silencio |
-| Música | `Parker.__init__` | Consume `_cola_musica` y suena los adelantos por bloques de 0,25 s (parables a media canción; la ganancia va en rampa, así el «duck» y los cambios de volumen no dan golpes) |
 | Agenda/día | `Parker.__init__` | Cada 1 s mira si algún aviso venció (campana + frase) |
 | Agenda | `Parker.__init__` | Cada 1 s mira si algún aviso venció: campana + frase (ver `docs/agenda.md`) |
 
@@ -99,22 +97,14 @@ Compartición de estado:
   que comprueban el bucle de escucha, el de autonomía y el de la agenda: un
   aviso espera a que Parker termine de hablar antes de sonar). **Se suelta
   SIEMPRE** al final del turno, pase lo que pase: un camino que no lo soltara
-  dejaba a Parker sordo para siempre (visto el 27/10 con la música: el turno
-  nacido de la canción se ignoraba sin hablar y sin soltar el turno).
+  dejaba a Parker sordo para siempre (visto el 27/10: un turno nacido del
+  propio altavoz se ignoraba sin hablar y sin soltar el turno).
 - `Parker._lock_voz` (threading.Lock) serializa la voz: la escucha, la agenda y
   el hilo de autonomía nunca hablan a la vez; si llegan a la vez, el segundo
-  espera a que termine el primero. La música **no** coge este cerrojo: suena en
-  su propio flujo y se corta antes de que hable nadie (un aviso de la agenda
-  para la música y luego suena la campana).
-- `Parker.musica_sonando` es el modo música. Con la canción puesta el micrófono
-  oye el altavoz, así que el bucle de escucha **no abre turno por nivel**: llama
-  a `OyenteMusica`, que prueba bajando la música (`musica.duck`, al 15 % por
-  defecto) y mira si el nivel cae con ella (era la canción, no se abre nada) o
-  sigue alto (eres tú: abre turno con un pre-roll de 1,1 s). El turno se atiende
-  con la música baja y al terminar vuelve a su volumen (rampa de 0,25 s por
-  bloque). Mientras suena, las órdenes de música van primero: «baja el volumen»
-  es la música, no la voz. La iniciativa y el parte del día esperan a que la
-  canción termine.
+  espera a que termine el primero.
+- La música se retiró el 30/11/2026: no hay hilo, cola ni `musica_sonando`. Las
+  órdenes de música se contestan en `_responder_sin_llm` sin LLM y no se
+  reproduce nada.
 - `SenalesCara` (QObject con `Signal`) es el **único** puente entre hilos y la
   cara: Qt encola automáticamente las señales cruzando hilos.
 - La cola `queue.Queue` del orador ordena las frases: nunca se solapan.
@@ -249,6 +239,14 @@ prefijo cacheable —, así que la variedad no cuesta latencia: sus ocho gustos 
 sus cinco sueños van saliendo todos en vez de quedarse siempre el primero (era
 exactamente lo que pasaba hasta la v6.6.0: el prompt decía «le gusta la lluvia»
 y «sueña con silbar» en todos los turnos).
+
+Los valores de carácter de `config.yaml` (`nombre`, `matiz`,
+`nivel_carino: 0.8`, `nivel_humor: 0.6`) son **fijos** y se escriben en el
+bloque de identidad cacheable; no mutan con el uso. Lo que sí cambia es el
+ánimo, el vínculo (calculado), la ficha que rota y el bandit de iniciativa. El
+diseño de un genoma lento o de hormonas está en [evolucion.md](evolucion.md)
+§4-§5, y la auditoría que separa lo implementado de lo que es solo diseño, en
+§13-§15.
 
 El ánimo son tres números de 0 a 1 (`energia`, `curiosidad`, `carino`) más el
 registro de interacciones, guardados en `parker.estado.json`. Sube al hablar y

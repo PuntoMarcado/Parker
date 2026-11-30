@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parker · Hoja de repaso</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #e8edf3;
+    color: #17202a;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 8mm auto;
+    padding: 8mm 9mm 6mm;
+    background: #fff;
+    box-shadow: 0 2mm 8mm rgba(23, 32, 42, .18);
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 6mm;
+    border-bottom: 2.2px solid #1f4e79;
+    padding-bottom: 2.4mm;
+    margin-bottom: 3mm;
+  }
+  h1 {
+    margin: 0;
+    color: #1f4e79;
+    font-size: 19pt;
+    line-height: 1.05;
+    letter-spacing: -.4px;
+  }
+  .sub { margin-top: 1mm; color: #5b6b7c; font-size: 8.2pt; }
+  .badge {
+    flex: none;
+    background: #1f4e79;
+    color: #fff;
+    border-radius: 3mm;
+    padding: 1.4mm 3mm;
+    font-size: 7.4pt;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+    flex: 1;
+  }
+  section { margin-bottom: 2.5mm; break-inside: avoid; }
+  h2 {
+    margin: 0 0 1.2mm;
+    padding-bottom: .6mm;
+    border-bottom: 1px solid #c9d6e3;
+    color: #1f4e79;
+    font-size: 9.2pt;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+  }
+  p, li { font-size: 7.9pt; line-height: 1.24; }
+  p { margin: 0 0 1.1mm; }
+  ul, ol { margin: 0 0 1mm 3.6mm; padding: 0; }
+  li { margin-bottom: .55mm; }
+  b, strong { color: #0f2d4a; }
+  .flow {
+    background: #f1f6fa;
+    border-left: 2.2px solid #1f4e79;
+    padding: 1.4mm 2mm;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.1pt;
+    line-height: 1.35;
+  }
+  .flow b { color: #1f4e79; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.4pt; }
+  td { padding: .5mm .7mm; border-bottom: 1px solid #e1e8ef; vertical-align: top; }
+  td:first-child { width: 38%; color: #5b6b7c; }
+  .k { color: #1f4e79; font-weight: 600; }
+  .q { margin-bottom: 1.15mm; font-size: 7.7pt; line-height: 1.22; }
+  .q b { color: #1f4e79; }
+  .note {
+    margin-top: 1.4mm;
+    padding: 1.4mm 2mm;
+    background: #fff7e6;
+    border: 1px solid #efd39a;
+    font-size: 7.6pt;
+    line-height: 1.25;
+  }
+  footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 5mm;
+    margin-top: 2mm;
+    padding-top: 1.2mm;
+    border-top: 1px solid #c9d6e3;
+    color: #5b6b7c;
+    font-size: 7pt;
+  }
+  .print-hint {
+    margin: 5mm auto 0;
+    text-align: center;
+    color: #5b6b7c;
+    font-size: 9pt;
+  }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+    .print-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>Parker · hoja de repaso</h1>
+      <div class="sub">v6.18.0-sin-musica · Orange Pi 5 Pro (RK3588S, 8 GB) · 34 tests</div>
+    </div>
+    <div class="badge">UNA PÁGINA · DEFENSA</div>
+  </header>
+
+  <div class="main">
+    <div class="col">
+      <section>
+        <h2>La idea en 10 segundos</h2>
+        <p><b>Parker no es un chatbot con cara.</b> Es un compañero de base local: cuerpo y autonomía viven en la placa; oído y voz tienen versión local y versión nube. Un <b>router determinista</b> resuelve las órdenes con código; solo la conversación abierta pasa por un LLM. Eso da latencia baja, menos invenciones y funcionamiento sin internet.</p>
+      </section>
+
+      <section>
+        <h2>Un turno, en 7 pasos</h2>
+        <ol>
+          <li><b>VAD/AGC:</b> 16 kHz, 2 bloques de voz, pre-roll de 0,3 s. Un golpe no abre turno.</li>
+          <li><b>Grabación:</b> hasta 0,6 s de silencio o 20 s; mínimo 0,6 s y 5 bloques de voz.</li>
+          <li><b>STT:</b> nube <b>0,68 s</b>; local <b>1,6-2,0 s</b> (hasta ~4,3 s con audio difícil).</li>
+          <li><b>Filtros:</b> eco del prompt, eco de voz (0,72 en 12 s), alucinaciones y repeticiones.</li>
+          <li><b>Router sin LLM:</b> si es orden conocida, se ejecuta en milisegundos.</li>
+          <li><b>Cerebro:</b> estable + historial de 4 mensajes + volátil; nube o local; corte a 2 frases.</li>
+          <li><b>Voz y cara:</b> Edge o Piper, look-ahead y lip-sync con el audio real; el turno siempre se libera.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Router: orden exacto</h2>
+        <div class="flow">
+          demo → tests → wifi → modo → idioma → voz → oído → internet → cerebro → modo desconocido → <b>acciones</b> → rutinas → dormido/callado → música retirada → contadores → tiempo → agenda → apuntes → directas → <b>LLM</b>
+        </div>
+        <p style="margin-top:1.2mm">Cada intérprete devuelve <b>None</b> si la frase no es suya. El orden evita choques: «modo silencio» no silencia, «prueba» no acaba en «prueba a silbar» y la agenda va antes que los apuntes.</p>
+      </section>
+
+      <section>
+        <h2>Lo que no hace el LLM</h2>
+        <p>Fecha y hora, nombre, agenda, alarmas, apuntes, contadores, tiempo, volumen, silencio, silbido, modos, wifi, pruebas, rutinas, apagado y borrado de memoria. <b>Todo eso es código.</b></p>
+      </section>
+    </div>
+
+    <div class="col">
+      <section>
+        <h2>Cerebro: nube + local</h2>
+        <ul>
+          <li><b>Nube:</b> <span class="k">qwen/qwen3.8-27b</span> en Groq, ~0,5-0,7 s al primer token.</li>
+          <li><b>Local:</b> <span class="k">qwen3.5-local:2b</span> en Ollama, ~3,0 s de TTFB y 13,4 tok/s.</li>
+          <li><b>Prompt:</b> sistema estable (identidad + hechos) + historial de 4 mensajes + volátil (ánimo, fecha, 3 recuerdos, instrucción).</li>
+          <li>Si la nube falla antes de generar, el <b>mismo turno</b> sigue en local; si falla a mitad, se corta. Circuit breaker de 60 s.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Modos: se guarda el conjunto</h2>
+        <table>
+          <tr><td><b>online</b></td><td>nube con respaldo local + oído auto + voz Edge</td></tr>
+          <tr><td><b>local</b></td><td>Ollama + Whisper local + voz Piper</td></tr>
+          <tr><td><b>mixto</b></td><td>cambio suelto: no se guarda si queda mezclado</td></tr>
+        </table>
+        <p style="margin-top:1.2mm">Si el paso a local fue por falta de red, vuelve solo a online; si lo pediste tú, se respeta. <b>Modo local no es 100 % privado si el oído sigue en nube.</b></p>
+      </section>
+
+      <section>
+        <h2>Memoria y carácter</h2>
+        <ul>
+          <li><b>Chroma + MiniLM:</b> se guarda solo tu mensaje y el vector se genera con él; top 3, 140 caracteres; híbrida con FTS5 y RRF.</li>
+          <li><b>Hechos exactos</b> en SQLite: el valor viejo se invalida con <b>hasta</b>, no se borra.</li>
+          <li><b>Prosodia:</b> RMS/F0; 3 días contra 14. Señal débil, no diagnóstico.</li>
+          <li><b>Ánimo</b> (3 valores) y <b>vínculo calculado</b>: 50 puntos por 10 días + 50 por 50 charlas.</li>
+          <li><b>Bandit:</b> contar, preguntar, proponer, eco o callar. +1 si respondes en 120 s; −0,3 a los 30 min; −1 si te quejas.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Números que van a preguntar</h2>
+        <table>
+          <tr><td>STT nube / local</td><td><b>0,68 s</b> / <b>1,6-2,0 s</b></td></tr>
+          <tr><td>Turno local p50</td><td><b>5,5 s</b> (TTFB 3,0 s)</td></tr>
+          <tr><td>Online hasta sonar</td><td><b>~1,6 s</b></td></tr>
+          <tr><td>Agenda / parte</td><td>cada <b>1 s</b> / <b>08:30</b></td></tr>
+          <tr><td>Cara / pantalla</td><td><b>15 fps</b> · 240×240 · SPI 24 MHz</td></tr>
+          <tr><td>Tests</td><td><b>34</b>; «prueba» 30 (~4 min); rápida 6 (~45 s)</td></tr>
+        </table>
+      </section>
+
+      <section>
+        <h2>Preguntas trampa</h2>
+        <div class="q"><b>¿Es ChatGPT?</b> No: el LLM solo redacta; órdenes, memoria y cara son locales; oído y voz pueden ser locales o nube.</div>
+        <div class="q"><b>¿Qué sale a internet?</b> Texto al cerebro; texto a Edge si la voz es online; audio solo si el oído está en nube.</div>
+        <div class="q"><b>¿Cómo recuerda?</b> Chroma + FTS5 para experiencias; SQLite para hechos exactos.</div>
+        <div class="q"><b>¿Por qué no inventa?</b> Router + respuestas directas + filtros de invención y repetición.</div>
+        <div class="q"><b>¿Sin internet?</b> Modo local completo; vuelve solo si el local fue por red.</div>
+        <div class="q"><b>¿Se interrumpe?</b> Barge-in: ventanas de 1,4 s con 0,4 s de solape; «Parker, para».</div>
+        <div class="q"><b>¿Cómo apaga?</b> «Parker, apágate»: despedida y <b>systemctl poweroff</b> (con loginctl/shutdown de respaldo).</div>
+        <div class="q"><b>¿Qué no hace?</b> Cuerpo, música (retirada en v6.18.0), NPU, autoconfiguración y diagnóstico médico.</div>
+      </section>
+
+      <div class="note"><b>No olvidar:</b> el LLM no decide las órdenes · la nube es opcional pero da la latencia · el modo local no es 100 % privado con oído en nube o voz Edge · la música se retiró en la v6.18.0.</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Guía completa: <b>docs/Otro/como_funciona_todo.md</b></span>
+    <span>v6.18.0-sin-musica · código e1ec2784 · 30/11/2026</span>
+  </footer>
+</div>
+<div class="print-hint">Ctrl+P / Cmd+P → A4, una cara, escalado 100 %.</div>
+</body>
+</html>

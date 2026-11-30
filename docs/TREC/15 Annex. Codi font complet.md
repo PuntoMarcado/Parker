@@ -43,16 +43,16 @@ material de consulta.
 
 ## 3. Mapa general
 
-| Bloc | Fitxers | Línies aproximades | Enllaç |
-|---|---:|---:|---|
-| Nucli i arrencada | `parker.py` | 2.698 | [parker.py](https://github.com/PuntoMarcado/Parker/blob/main/parker.py) |
-| Mòduls | 21 fitxers a `modulos/` | 10.582 | [modulos/](https://github.com/PuntoMarcado/Parker/tree/main/modulos) |
-| Configuració | `config.yaml` | 448 | [config.yaml](https://github.com/PuntoMarcado/Parker/blob/main/config.yaml) |
-| Dependències | `requirements.txt` | 20 | [requirements.txt](https://github.com/PuntoMarcado/Parker/blob/main/requirements.txt) |
-| Proves | 31 fitxers a `tests/` | 6.282 | [tests/](https://github.com/PuntoMarcado/Parker/tree/main/tests) |
-| Eines | 20 fitxers a `tools/` | 2.945 | [tools/](https://github.com/PuntoMarcado/Parker/tree/main/tools) |
-| Entrenament | 11 fitxers a `training/` | 1.124 | [training/](https://github.com/PuntoMarcado/Parker/tree/main/training) |
-| **Total** | **~80 fitxers** | **~23.300** | [Repositori](https://github.com/PuntoMarcado/Parker) |
+| Bloc              |                  Fitxers | Línies aproximades | Enllaç                                                                                |
+| ----------------- | -----------------------: | -----------------: | ------------------------------------------------------------------------------------- |
+| Nucli i arrencada |              `parker.py` |              2.698 | [parker.py](https://github.com/PuntoMarcado/Parker/blob/main/parker.py)               |
+| Mòduls            |  21 fitxers a `modulos/` |             10.582 | [modulos/](https://github.com/PuntoMarcado/Parker/tree/main/modulos)                  |
+| Configuració      |            `config.yaml` |                448 | [config.yaml](https://github.com/PuntoMarcado/Parker/blob/main/config.yaml)           |
+| Dependències      |       `requirements.txt` |                 20 | [requirements.txt](https://github.com/PuntoMarcado/Parker/blob/main/requirements.txt) |
+| Proves            |    31 fitxers a `tests/` |              6.282 | [tests/](https://github.com/PuntoMarcado/Parker/tree/main/tests)                      |
+| Eines             |    20 fitxers a `tools/` |              2.945 | [tools/](https://github.com/PuntoMarcado/Parker/tree/main/tools)                      |
+| Entrenament       | 11 fitxers a `training/` |              1.124 | [training/](https://github.com/PuntoMarcado/Parker/tree/main/training)                |
+| **Total**         |          **~80 fitxers** |        **~23.300** | [Repositori](https://github.com/PuntoMarcado/Parker)                                  |
 
 El recompte és aproximat i pot variar amb el desenvolupament. La font de veritat
 és el repositori, no aquesta taula.

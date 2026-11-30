@@ -1,10 +1,19 @@
 # Cómo evoluciona Parker: evolución ontogenética social
 
-> **Documento de diseño (teoría).** No hay código nuevo asociado todavía. Describe
-> cómo Parker puede ir cambiando como persona a lo largo de convivencia —sin
-> generaciones ni reproducción, mutando sus propios rasgos mientras vive— y cómo
-> encaja eso en el código que **ya existe** en este repositorio. Cada sección
-> indica el punto de enganche real (función, fichero o clave de `config.yaml`).
+> **Documento de diseño + auditoría.** Describe cómo Parker puede ir cambiando
+> como persona a lo largo de convivencia —sin generaciones ni reproducción,
+> mutando sus propios rasgos mientras vive— y cómo encaja eso en el código que
+> **ya existe** en este repositorio. Cada sección indica el punto de enganche
+> real (función, fichero o clave de `config.yaml`).
+>
+> **Estado real (30/11/2026):** el bandit de iniciativa (§6) está implementado
+> desde la v6.4.0; los reflejos (§3) y la cara viva existen en buena parte. El
+> genoma lento (§5), las hormonas (§4) y los hitos (§7) **no** están en el
+> código. La auditoría completa, con el coste en la placa y el veredicto, está
+> en **§13-§15** de este mismo documento. Las novedades del 30/11 (nombre
+> genérico y catalán) y del 26/11 (wifi sin SSH, vuelta automática a online) no
+> cambian este diagnóstico: son estado y configuración, no evolución del
+> carácter.
 
 ---
 
@@ -43,9 +52,10 @@ Parker ya tiene un rudimento de esta idea. Conviene saberlo para no duplicarlo:
 
 Es decir: ya hay un **sistema límbico** (ánimo), un **apego** (vínculo) y una
 **memoria episódica** (Chroma). Lo que falta es la capa lenta (genoma), la
-química intermedia (hormonas), los reflejos (Sistema 1) y el aprendizaje de
-qué iniciativas funcionan (bandit). Las cuatro capas siguientes son ese
-complemento.
+química intermedia (hormonas), ampliar los reflejos sociales y definir la
+recompensa de los brazos no verbales; el bandit ya está implementado desde la
+v6.4.0 y los reflejos de identidad, fecha y nombre también existen. Las capas
+siguientes son ese complemento, no un requisito para defender lo que ya hay.
 
 ---
 
@@ -334,3 +344,171 @@ detiene a medias.
   Guardarla (~200 bytes/día) permite depurar "por qué Parker se volvió
   arisco" en marzo.
 - ¿El modo fábrica restaura también el `matiz` del prompt o solo los números?
+
+---
+
+## 13. Auditoría (20/11/2026): qué de esta idea ya está hecho
+
+Repaso de las cuatro propuestas contra el código que corre en la placa
+(`personalidad.py`, `acciones.py`, `rutinas.py`, `agenda.py`, `cara_parker.py`,
+`parker.py`, `prosodia.py`). La conclusión corta: **la mitad ya existe**; lo
+que falta de verdad es la capa lenta (genoma), la química explícita (hormonas)
+y los hitos con peso. Ni la cara ni el bandit hay que rehacerlos.
+
+| Propuesta | Ya está en el código | Falta de verdad |
+|---|---|---|
+| 1. Genoma persistente | Ánimo (energía, curiosidad, cariño) y vínculo en `parker.estado.json`; rotación de ficha; `nivel_carino`/`nivel_humor` en `config.yaml` | Rasgos lentos con mutación diaria; `sensibilidad_ruido`; pitch de voz (no es posible con Piper, ver §13.1) |
+| 2. Reflejos vs. pensamiento | `respuesta_directa()`, `acciones.py` (volumen, silencio, silbido), `rutinas.py` (saludos, parte, cállate, apágate), `agenda.py`; la cara corre a 30 fps con motor propio | Ampliar reflejos sociales y **medir** el % de turnos que no pasan por el LLM |
+| 3. Homeostasis hormonal | Ánimo rápido + vínculo calculado + prosodia (RMS/F0, 3 días contra base de 14) + recompensa del bandit | La capa explícita de dopamina/cortisol/oxitocina |
+| 4. Bandit de acciones | Bandit de iniciativa v6.4.0: Thompson, 5 brazos, recompensas por uso real, persistencia y brazo `callar` | Brazos **no verbales** (cantar, gesto, pantalla) y, sobre todo, su señal de recompensa |
+
+### 13.1 Genoma: el ánimo ya muta, pero vuelve solo
+
+Lo que hay hoy en `PersonalidadParker` es un ánimo **rápido y reversible**:
+`latido()` acerca la energía a una base que baja con las horas despiertas,
+sube el cariño tras media hora de silencio y mueve la curiosidad al azar; el
+vínculo se **calcula** con días y charlas, no se guarda. Eso da el humor del
+día, no un carácter que cambie de verdad: al día siguiente vuelve al mismo
+sitio.
+
+El genoma es justo el acumulador que falta: cuatro rasgos (sociabilidad,
+ternura, humor, apertura) con techo, suelo y mutación ≤ 0,03/día, aplicados al
+arrancar. `sensibilidad_ruido` ya tiene sitio natural: `factor_ruido` (3,5 hoy)
+es el multiplicador del umbral del VAD en `parker.py`, así que el rasgo solo lo
+mueve entre 2,5 y 4,5 sin tocar la lógica de escucha.
+
+**`vocal_pitch` hay que descartarlo.** `voz.py` solo puede cambiar `velocidad`
+(`length_scale` en Piper, `rate` en Edge) y volumen; `es_ES-davefx-medium` es un
+`.onnx` fijo. Un cambio de tono real exige otro modelo de voz, remuestreo (que
+cambia también la velocidad y suena a dibujo animado) o un vocoder de pitch
+(calidad peor y CPU de verdad). Si algún día se quiere «voz más cálida», el
+camino barato es **elegir otra voz del catálogo de Piper**, no inventar un
+parámetro que el motor no tiene.
+
+### 13.2 Sistema 1 / Sistema 2: ya está partido, y la cara no despierta al LLM
+
+La premisa del texto («no llames a Ollama para que parpadee») ya se cumple. La
+cara tiene su propio motor vivo en `cara_parker.py`: `_tick_alive_engine()`
+cada 33 ms (30 fps) con flotación, respiración, micro-balanceo, muelle de
+inercia, parpadeo, mirada y un **director de gestos** con tres familias según
+el silencio (despierto → solo a los 1,5 min → aburrido a los 8 min). El LLM no
+participa en nada de eso, ni en volumen, silbido, hora, agenda, rutinas,
+modo o demo: todo eso son ramas deterministas antes de `hablar_stream()`.
+
+Lo que falta no es arquitectura, es **cobertura y medida**:
+
+- reflejos sociales que hoy se van al modelo («cuánto hace que no hablamos»,
+  «¿te acuerdas de ayer?», saludo por hora del día);
+- un contador de «turno resuelto sin LLM» en el log, sin el cual no se puede
+decir si la capa sirve.
+
+Y una corrección honesta al texto: un reflejo **no acelera** una respuesta que
+necesita pensar; **se la salta**. Con la nube el turno ya está en ~1,6 s
+(STT 0,65 + cerebro 0,67 + arranque de Piper ~0,3); el reflejo ahorra el turno
+entero, no un porcentaje.
+
+### 13.3 Hormonas: el riesgo es contar tres veces lo mismo
+
+Ya hay tres señales que se parecen mucho a las hormonas propuestas:
+
+| Hormona | Señal que ya existe | Dónde |
+|---|---|---|
+| Dopamina | recompensa del bandit (+1 / 0 / −0,3 / −1) | `personalidad.recompensar()` |
+| Cortisol | `rms` del bucle de escucha y tendencia de prosodia | `parker.py`, `prosodia.tendencia()` |
+| Oxitocina | vínculo (días y charlas) | `personalidad.vinculo()` |
+
+Añadir una capa nueva sin decidir qué modula **distinto** acaba en lo de
+siempre: el ánimo dice «cariño alto», la oxitocina dice «vínculo alto» y el
+prompt recibe dos veces la misma instrucción con palabras distintas. Si se
+hace, que sea con una regla: **cada hormona alimenta una salida que hoy no
+tiene señal propia** — cortisol → umbral del VAD y velocidad de la voz;
+dopamina → probabilidad de iniciativa (ya es el bandit); oxitocina → nada
+nuevo, porque el vínculo ya existe.
+
+### 13.4 Bandit: los brazos nuevos son baratos, la recompensa no
+
+El bandit ya está implementado y aprende: cinco brazos (`contar`, `preguntar`,
+`proponer`, `eco`, `callar`), Thompson sampling con un `Beta(1,1)` por brazo,
+cierre a los 30 min con −0,3 y −1 si hay queja. El brazo `callar` —el más
+valioso del diseño— ya está y no llama al modelo.
+
+Ampliarlo a acciones como «cantar», «cambiar la cara» o «apagar la pantalla»
+es casi gratis en CPU (elegir brazo son cinco `betavariate`, microsegundos
+dentro del bucle de 300 s). El problema es otro: **esas acciones no producen
+respuesta en 120 s**, así que la recompensa actual las marcaría como fracaso
+aunque hayan estado bien. Antes de añadirlas hay que decidir una de estas:
+
+1. recompensa por contexto («no hubo queja **y** hubo interacción en 10 min»);
+2. brazos no verbales fuera del bandit, con un calendario simple por silencio;
+3. un bandit **por contexto** (mañana/tarde/noche, silencio corto/largo), que
+es donde de verdad aprendería algo que hoy no sabe.
+
+---
+
+## 14. Coste real en la Orange Pi 5 Pro
+
+Nada de esto necesita GPU, NPU ni otro modelo. Todo es aritmética de floats y
+estado en JSON; el presupuesto medido de la placa no se toca.
+
+| Capa | CPU | RAM | Latencia que añade | Riesgo real |
+|---|---|---|---|---|
+| Genoma (mutación diaria) | despreciable (unas multiplicaciones al día) | < 1 KB en el JSON | 0 | invalidar el prefijo cacheable de Ollama |
+| Hormonas (por latido, cada 300 s) | despreciable | 3 floats | 0 | contar tres veces la misma señal (§13.3) |
+| Reflejos nuevos | una regex por turno, por debajo del ruido del STT | 0 | **negativa**: se salta el turno | falsos positivos que contesten de más |
+| Brazos nuevos del bandit | 5-8 `betavariate` por elección | 0 | 0 | recompensa mal definida (§13.4) |
+| Hitos en Chroma | 1 embedding por hito (milisegundos) | ~1,5 KB por recuerdo | 0 en el turno | crecer sin tope y contaminar la recuperación |
+
+Referencias medidas que acotan la comparación: turno con nube ~1,6 s; turno
+local p50 5,5 s (TTFB 3,0 s, 7-9 tok/s con Parker vivo, 13,4 tok/s con la placa
+libre); la cara ya consume su hilo a 30 fps sin queja térmica; el estado ya se
+escribe en **cada turno** (`registrar_interaccion()` → `_guardar()` atómico),
+así que añadir campos no añade ni una escritura extra.
+
+**El único riesgo que puede arruinar el rendimiento es el prefijo.** Está
+medido: si el bloque de identidad cambia entre turnos, el primer token pasa de
+0,7-2,4 s a **33-40 s**. Por eso el genoma va donde ya va la ficha que rota:
+se aplica al **arrancar** o al **cambiar de conversación**, y se cuantiza a 0,1.
+Meter «ternura 0,63» en el prompt cada turno sería el peor cambio posible:
+ninguna de estas cuatro ideas lo necesita.
+
+En RAM no hay sorpresa: el genoma y las hormonas son una decena de números en
+`parker.estado.json`; los hitos son filas en Chroma, que ya está abierto. Lo que
+sí conviene es **no** crear un fichero de estado por capa: un JSON con bloque
+`genoma`, `hormonas` y `hitos` basta y mantiene el respaldo en una sola copia.
+
+---
+
+## 15. Veredicto: lo que sí, lo que no y en qué orden
+
+| Decisión | Qué | Por qué |
+|---|---|---|
+| **Sí, primero** | Instrumentación: % de turnos sin LLM, iniciativa contestada, queja | Sin números no se puede decir que «evoluciona» |
+| **Sí, barato** | Ampliar reflejos sociales (saludo por hora, tiempo sin hablar, eco de ayer) | Ahorra turnos completos y no toca el prompt fijo |
+| **Sí, con cuidado** | Genoma de 4 rasgos, cuantizado, 1 mutación/día, aplicado al arrancar | Es la única pieza que da evolución lenta de verdad; coste ~0 |
+| **Sí, después de decidir la recompensa** | 1-2 brazos no verbales en el bandit | Barato en CPU; sin señal clara aprende ruido |
+| **Después** | Hormonas, y solo derivadas de señales que ya existen | Si no modulan una salida distinta, son ánimo duplicado |
+| **Después, con tope** | Hitos y traumas en Chroma | Útil, pero sin límite acaban dominando la recuperación |
+| **No** | `vocal_pitch` en Piper | El motor no lo tiene; el sustituto barato es otra voz |
+| **No** | Reentrenar el LLM o meter otro modelo | Nada de esto lo necesita; el cuello es el prefill, no el personaje |
+| **No** | Un fichero de estado por capa | Más respaldos que pueden desincronizarse |
+
+Traducción a sesiones: reflejos + contadores, 1; genoma, 1-2; brazos no
+verbales, 1; hormonas derivadas, 1; hitos, 1. Todo se escribe y se prueba sin
+placa (los tests de `tests/test_personalidad.py` y `tests/test_bandit.py` son la
+plantilla); lo único que solo decide la placa es si **se nota** al convivir.
+
+---
+
+## 16. Carcasa y chasis
+
+- **Carcasa en impresión 3D** para sujetar pantalla, placa, altavoz y micro sin
+  cables colgando: el diseño (forma, reparto interno, gestión de cables,
+  térmica, acústica, cotas a medir y plan por fases) está en
+  [carcasa.md](carcasa.md). Está dimensionada para las piezas que existen de
+  verdad —la caja del Pi con su ventilador, dos cajas de altavoz y el adaptador
+  USB-audio—, con la rejilla del ventilador destapada y un conector USB-C de
+  panel en la tapa. El modelo paramétrico y los STL de las cinco piezas están en
+  `hardware/carcasa/`; sigue sin haber nada impreso ni prueba térmica. La única
+  decisión cerrada es que **solo salga un cable de la caja**, el USB-C de
+  alimentación, y que ese cable se enchufe a un conector, no que pase por un
+  agujero.

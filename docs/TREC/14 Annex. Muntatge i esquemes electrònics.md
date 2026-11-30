@@ -32,18 +32,18 @@ No hi ha PCB intermediària: la pantalla es connecta directament al header de
 40 pins amb cables Dupont. És fàcil de modificar i també fàcil de deixar un
 cable fluix.
 
-| Núm. | Peça | Quantitat | Funció |
-| ---: | --- | ---: | --- |
-| 1 | **Orange Pi 5 Pro 8 GB** | 1 | Executa el sistema, el model local, la memòria i la interfície |
-| 2 | **Pantalla GC9A01 1,28"** | 1 | Mostra la cara; 240×240, circular, SPI, 3,3 V |
-| 3 | **microSD 64 GB A2** | 1 | Sistema, models i records; convé tenir-ne una còpia al PC |
-| 4 | **Font USB-C 5 V / 3 A** | 1 | Alimenta la placa i els perifèrics |
-| 5 | **Micròfon USB** | 1 | Capta la veu; pot trigar uns 29 s a enumerar-se |
-| 6 | **Altaveu** | 1 | Reprodueix la veu; jack o USB |
-| 7 | **Dissipador** | 1 | Evita que el SoC baixi de freqüència per calor |
-| 8 | **Caixa** | 1 | Subjecta la pantalla i protegeix el conjunt; **parcial** |
-| 9 | **Cables Dupont femella-femella** | 8 | Connexions pantalla-placa, uns 20 cm |
-| 10 | **Separadors i cargols** | 4 | Subjecten la placa; material aïllant |
+| Núm. | Peça                              | Quantitat | Funció                                                         |
+| ---: | --------------------------------- | --------: | -------------------------------------------------------------- |
+|    1 | **Orange Pi 5 Pro 8 GB**          |         1 | Executa el sistema, el model local, la memòria i la interfície |
+|    2 | **Pantalla GC9A01 1,28"**         |         1 | Mostra la cara; 240×240, circular, SPI, 3,3 V                  |
+|    3 | **microSD 64 GB A2**              |         1 | Sistema, models i records; convé tenir-ne una còpia al PC      |
+|    4 | **Font USB-C 5 V / 3 A**          |         1 | Alimenta la placa i els perifèrics                             |
+|    5 | **Micròfon USB**                  |         1 | Capta la veu; pot trigar uns 29 s a enumerar-se                |
+|    6 | **Altaveu**                       |         1 | Reprodueix la veu; jack o USB                                  |
+|    7 | **Dissipador**                    |         1 | Evita que el SoC baixi de freqüència per calor                 |
+|    8 | **Caixa**                         |         1 | Subjecta la pantalla i protegeix el conjunt; **parcial**       |
+|    9 | **Cables Dupont femella-femella** |         8 | Connexions pantalla-placa, uns 20 cm                           |
+|   10 | **Separadors i cargols**          |         4 | Subjecten la placa; material aïllant                           |
 
 ![Despiece orientatiu de Parker](annexos/despiece.svg)
 

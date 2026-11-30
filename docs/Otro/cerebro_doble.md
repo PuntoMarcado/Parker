@@ -147,6 +147,42 @@ internet va mal, un reinicio **no** lo devuelve a la nube a escondidas.
 Cada aviso se dice **una sola vez por caída** (no en cada turno) y solo cuando
 Parker no está hablando, para no pisar una respuesta.
 
+## 6-ter. Dos modos enteros: `online` y `local` (v6.14.0, 20/11/2026)
+
+Hasta la 6.13.0 el modo se guardaba **por piezas** (`cerebro`, `oido`, `voz`) y
+cualquier cambio suelto sobrevivía al reinicio: en la placa quedó
+`cerebro: nube` + `voz: piper`, es decir Parker pensando por internet y
+hablando con la voz de casa, sin decirlo. El 02/11 una queja —«ahora mismo
+estás hablando con la voz local, ¿cómo es que no estás usando internet?»— se
+tomó por una orden y cambió la voz a Piper.
+
+Desde la 6.14.0 hay **dos modos coherentes** y solo se guarda el modo entero
+(`parker.modo.json` = `{"modo": "online"}` o `{"modo": "local"}`):
+
+| Modo | Cerebro | Oído | Voz |
+|---|---|---|---|
+| `online` | nube (Groq) con respaldo local | `auto` (nube y, si falla, placa) | Edge (`es-ES-XimenaNeural`) |
+| `local` | Ollama en la placa | Whisper en la placa | Piper |
+
+| Se le dice | Qué hace |
+|---|---|
+| «modo online», «modo nube», «vuelve todo a la nube» | Las tres piezas a internet |
+| «modo local», «todo local», «desconecta internet» | Las tres piezas a la placa |
+| «¿en qué modo estás?», «¿qué modo llevas?» | Dice el modo real (`online`, `local` o `mixto`) y qué pieza queda fuera |
+
+Las órdenes sueltas siguen existiendo («voz local», «oído local», «cerebro
+local»), pero **no se guardan** y Parker avisa de que el modo queda mezclado:
+solo un modo entero se persiste, así que un reinicio no deja un estado que
+nadie ha pedido. Un `parker.modo.json` viejo y mezclado se normaliza al
+arrancar por lo que diga el cerebro (era lo que se elegía a propósito; la voz
+la cambiaba la orden falsa).
+
+Además, las frases que **describen** a Parker o preguntan por él ya no cuentan
+como órdenes: se rechazan las interrogaciones y los verbos «estás / hablas /
+usas / tienes / funcionas…» («ahora mismo estás hablando con la voz local»
+dejó de ser una orden el 20/11). «Voz local» o «Parker, cambia la voz al
+local» siguen funcionando.
+
 ### Lo que el oído hace con estas frases (placa, 27/10)
 
 Estas órdenes son cortas y el STT las destroza; medido en la placa diciéndolas

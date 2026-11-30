@@ -19,7 +19,8 @@ estat: esborrany
 **Sí, amb matisos.**
 
 - **Sí** a la latència: el pipeline complet va arribar a **~1,6 s** fins a la
-  primera paraula, en una placa de 8 GB i amb un pressupost de **275,52 €**.
+  primera paraula, en una placa de 8 GB i amb un pressupost de disseny de
+  **275,52 €** (cost real **312,91 €**).
 - **Sí** a la continuïtat: sense internet, el cervell local respon i el sistema
   no s'atura.
 - **Amb matisos** a la qualitat: la memòria recupera el **tema** (85-100 %), però

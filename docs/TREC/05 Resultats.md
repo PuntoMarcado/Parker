@@ -22,6 +22,11 @@ Temps des que deixes de parlar fins que Parker **comença a sonar**:
 | 30/10 (PC) | `gpt-oss-20b` | **0,51-0,56 s** | Només el cervell, xarxa de fibra |
 | 30/10 (placa, mode local) | `qwen2.5:3b` | **5,78-5,90 s** | Ordre d'agenda resolta sense LLM |
 
+> **Nota (30/11/2026):** les xifres de 3B són mesures històriques del 17-30/10.
+> El model local actual és `qwen3.5-local:2b` (torn p50 5,5 s, TTFB 3,0 s). A la
+> defensa no barregeu les dues xifres: 8,75 s és el 3B antic; 5,5 s és el 2B
+> d'avui.
+
 **La lectura honesta:** el pipeline complet va baixar un ordre de magnitud, però
 no perquè el model local s'hagi tornat màgic. És perquè **la part lenta ja no
 s'executa a la placa**. El mode local continua existint i continua trigant.
@@ -197,9 +202,11 @@ en una línia futura.
 | `test_cerebro_doble.py` | 14/14 |
 | `test_agenda.py` | 10/10 |
 | `test_bandit.py` | 5/5 |
-| `test_personalidad.py` | 18 blocs en verd |
+| `test_personalidad.py` | En verd (ànim, víncle, rotació, nom i català) |
+| `test_wifi_setup.py` | AP, pàgina i connexió sense SSH |
+| `test_voz.py`, `test_voz_edge.py` | En verd |
 | `test_pipeline.py`, `test_conversacion.py` | En verd |
-| Total | **24 fitxers** de prova |
+| Total | **34 fitxers** de prova (30/11/2026) |
 
 No és correcte dir «tots els tests passen» sense matisar: alguns necessiten
 maquinari i s'executen a la placa; d'altres són offscreen al PC. El que sí que
